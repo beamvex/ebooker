@@ -7,7 +7,9 @@
     "build": "tsc",
     "start": "ts-node src/index.ts",
     "dev": "ts-node src/index.ts",
-    "mock": "ts-node src/index.ts --mock"
+    "mock": "ts-node src/index.ts --mock",
+    "test:kdp": "ts-node src/test-kdp.ts",
+    "test:kdp:mock": "ts-node src/test-kdp.ts --mock"
   },
   "keywords": [],
   "author": "",

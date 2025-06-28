@@ -5,27 +5,13 @@ import * as path from 'path';
 import MarkdownIt from 'markdown-it';
 import PDFDocument from 'pdfkit';
 import dotenv from 'dotenv';
+import { EbookOptions, EbookResult, Chapter } from './types';
+import { KDPPreparer } from './kdp/kdpPreparer';
 
 // Load environment variables
 dotenv.config();
 
-export interface EbookOptions {
-  topic: string;
-  title?: string;
-  chapterCount: number;
-  outputFormat: 'markdown' | 'pdf';
-}
-
-export interface EbookResult {
-  title: string;
-  chapters: Chapter[];
-  outputPath: string;
-}
-
-interface Chapter {
-  title: string;
-  content: string;
-}
+// Types moved to src/types.ts
 
 export class EbookGenerator {
   private openai!: OpenAI;
@@ -78,17 +64,33 @@ export class EbookGenerator {
     // Save the ebook
     const sanitizedTitle = title.replace(/[^a-z0-9]/gi, '_').toLowerCase();
     let outputPath: string;
+    let kdpPaths;
     
     if (options.outputFormat === 'markdown') {
       outputPath = await this.saveAsMarkdown(outputDir, sanitizedTitle, title, chapters);
+    } else if (options.outputFormat === 'kdp') {
+      // Prepare KDP files
+      const kdpPreparer = new KDPPreparer();
+      kdpPaths = await kdpPreparer.prepareForKDP(title, chapters, outputDir);
+      outputPath = kdpPaths.htmlPath;
+      
+      console.log('\nPreparing KDP publishing files...');
+      console.log(`- Creating HTML manuscript: ${path.basename(kdpPaths.htmlPath)}`);
+      console.log(`- Creating cover template: ${path.basename(kdpPaths.coverPath)}`);
+      console.log(`- Creating publishing guide: ${path.basename(kdpPaths.metadataPath)}`);
+      
+      // Also save as PDF for reference
+      await this.saveAsPdf(outputDir, sanitizedTitle, title, chapters);
     } else {
+      // Default to PDF
       outputPath = await this.saveAsPdf(outputDir, sanitizedTitle, title, chapters);
     }
     
     return {
       title,
       chapters,
-      outputPath
+      outputPath,
+      kdpPaths
     };
   }
   
