@@ -1,0 +1,31 @@
+{
+  "name": "ebooker",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc",
+    "start": "ts-node src/index.ts",
+    "dev": "ts-node src/index.ts",
+    "mock": "ts-node src/index.ts --mock"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@types/node": "^24.0.7",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/markdown-it": "^14.1.2",
+    "@types/pdfkit": "^0.14.0",
+    "dotenv": "^17.0.0",
+    "fs-extra": "^11.3.0",
+    "markdown-it": "^14.1.0",
+    "openai": "^5.8.2",
+    "pdfkit": "^0.17.1"
+  }
+}
