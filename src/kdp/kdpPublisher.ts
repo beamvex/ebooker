@@ -32,7 +32,7 @@ export class KDPPublisher {
     this.browser = await puppeteer.launch({
       headless: false, // Set to true for production
       defaultViewport: null,
-      args: ['--start-maximized']
+      args: ['--start-maximized', '--no-sandbox', '--disable-setuid-sandbox']
     });
     this.page = await this.browser.newPage();
     
@@ -45,26 +45,84 @@ export class KDPPublisher {
   async login(email: string, password: string) {
     console.log('Logging in to KDP...');
     
-    // Navigate to KDP login page
-    await this.page.goto('https://kdp.amazon.com/signin', { waitUntil: 'networkidle2' });
-    
-    // Enter email
-    await this.page.waitForSelector('#ap_email');
-    await this.page.type('#ap_email', email);
-    await this.page.click('#continue');
-    
-    // Enter password
-    await this.page.waitForSelector('#ap_password');
-    await this.page.type('#ap_password', password);
-    await this.page.click('#signInSubmit');
-    
-    // Wait for login to complete
     try {
-      await this.page.waitForNavigation({ waitUntil: 'networkidle2' });
-      console.log('Login successful');
+      // Navigate to KDP login page
+      console.log('Navigating to KDP login page...');
+      await this.page.goto('https://kdp.amazon.com/en_US/', { waitUntil: 'networkidle2', timeout: 60000 });
+      
+      // Check if we're already on a login page
+      console.log('Checking for login form...');
+      
+      // Take a screenshot to debug
+      await this.page.screenshot({ path: 'kdp-login-page.png' });
+      console.log('Saved screenshot of the current page to kdp-login-page.png');
+      
+      // Look for sign-in button if we're on the homepage
+      const signInButton = await this.page.$('a[href*="signin"]');
+      if (signInButton) {
+        console.log('Found sign-in button, clicking it...');
+        await signInButton.click();
+        await this.page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 60000 });
+      }
+      
+      // Now we should be on the login page
+      console.log('Looking for email input field...');
+      
+      // Wait for email input with increased timeout
+      await this.page.waitForSelector('#ap_email, input[name="email"]', { timeout: 60000 });
+      
+      // Type email
+      console.log('Entering email address...');
+      await this.page.type('#ap_email, input[name="email"]', email);
+      
+      // Look for continue button
+      const continueButton = await this.page.$('#continue, input[id*="continue"], button[id*="continue"]');
+      if (continueButton) {
+        console.log('Clicking continue button...');
+        await continueButton.click();
+        await this.page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 60000 }).catch(() => {});
+      }
+      
+      // Wait for password input
+      console.log('Looking for password input field...');
+      await this.page.waitForSelector('#ap_password, input[name="password"]', { timeout: 60000 });
+      
+      // Type password
+      console.log('Entering password...');
+      await this.page.type('#ap_password, input[name="password"]', password);
+      
+      // Click sign-in button
+      console.log('Clicking sign-in button...');
+      await this.page.click('#signInSubmit, input[id*="signIn"], button[id*="signIn"]');
+      
+      // Wait for login to complete
+      console.log('Waiting for login to complete...');
+      await this.page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 60000 }).catch(() => {});
+      
+      // Check if we're logged in by looking for common elements on the KDP dashboard
+      const isLoggedIn = await this.page.$('a[href*="bookshelf"], .kdp-header, .bookshelf');
+      
+      if (isLoggedIn) {
+        console.log('Login successful');
+      } else {
+        // Take another screenshot to debug
+        await this.page.screenshot({ path: 'kdp-after-login.png' });
+        console.log('Saved screenshot after login attempt to kdp-after-login.png');
+        
+        console.log('Login status unclear. Please check the browser window to see if manual intervention is needed.');
+      }
     } catch (error) {
-      console.error('Login failed:', error);
-      throw new Error('Failed to login to KDP');
+      console.error('Login process encountered an error:', error);
+      
+      // Take a screenshot to help debug
+      try {
+        await this.page.screenshot({ path: 'kdp-login-error.png' });
+        console.log('Saved error screenshot to kdp-login-error.png');
+      } catch (screenshotError) {
+        console.error('Could not save error screenshot:', screenshotError);
+      }
+      
+      throw new Error(`KDP login failed: ${error instanceof Error ? error.message : String(error)}`);
     }
     
     // Check if we need to solve a CAPTCHA or handle 2FA
