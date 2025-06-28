@@ -87,13 +87,55 @@ KDP Publishing Files:
 - Cover Template: /path/to/ebooker/output/kdp/the_complete_guide_to_sustainable_urban_gardening_cover.html
 - Publishing Guide: /path/to/ebooker/output/kdp/the_complete_guide_to_sustainable_urban_gardening_metadata.txt
 
-To publish your ebook on Amazon KDP:
-1. Go to https://kdp.amazon.com and sign in
+## KDP Publishing
+
+If you choose the `kdp` output format, the following files will be generated in the `output/kdp` directory:
+
+1. **HTML Manuscript** - This is the main content file that you'll upload to KDP.
+2. **Cover Template** - An HTML file that you can use to create a cover image.
+3. **Publishing Guide** - A text file with metadata and publishing instructions.
+
+### Manual Publishing to Amazon KDP
+
+1. Go to [KDP.amazon.com](https://kdp.amazon.com) and sign in
 2. Click "Create a New Book" and select "Kindle eBook"
 3. Fill in your book details and upload the HTML file as your manuscript
-4. Use the cover template to create a cover image (see COVER_INSTRUCTIONS.md)
+4. Create a cover image using the provided template (see COVER_INSTRUCTIONS.md)
 5. Set your pricing and publish
+
+### Automatic Publishing to Amazon KDP
+
+EBooker includes an automated KDP publishing tool that can handle the entire publishing process for you:
+
+```bash
+npm run publish:kdp
 ```
+
+The tool will:
+
+1. Guide you through providing your KDP/Amazon credentials
+2. Ask for the path to your generated KDP files
+3. Help you create and upload a cover image
+4. Fill in book details automatically
+5. Upload your manuscript and cover
+6. Set pricing and publish your book
+
+You can also provide some parameters directly:
+
+```bash
+npm run publish:kdp -- --html=/path/to/manuscript.html --cover=/path/to/cover.jpg
+```
+
+#### Security Note
+
+For convenience, you can add your KDP credentials to your `.env` file:
+
+```
+KDP_EMAIL=your_amazon_email@example.com
+KDP_PASSWORD=your_amazon_password
+```
+
+However, be careful not to commit this file to any public repositories.
 
 ## Mock Mode
 

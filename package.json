@@ -9,7 +9,8 @@
     "dev": "ts-node src/index.ts",
     "mock": "ts-node src/index.ts --mock",
     "test:kdp": "ts-node src/test-kdp.ts",
-    "test:kdp:mock": "ts-node src/test-kdp.ts --mock"
+    "test:kdp:mock": "ts-node src/test-kdp.ts --mock",
+    "publish:kdp": "ts-node src/publish-to-kdp.ts"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +29,9 @@
     "fs-extra": "^11.3.0",
     "markdown-it": "^14.1.0",
     "openai": "^5.8.2",
-    "pdfkit": "^0.17.1"
+    "pdfkit": "^0.17.1",
+    "puppeteer": "^24.11.1",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
   }
 }
